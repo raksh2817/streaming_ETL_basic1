@@ -153,8 +153,8 @@ Streaming_pipelines/
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/Streaming_pipelines.git
-cd Streaming_pipelines
+git clone https://github.com/raksh2817/streaming_ETL_basic1.git
+cd streaming_ETL_basic1
 ```
 
 2. **Create a virtual environment** (recommended)
@@ -306,10 +306,10 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## 👤 Author
 
-**Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- Portfolio: [Your Portfolio](https://yourportfolio.com)
+**Rakshith Srinath**
+- GitHub: [@raksh2817](https://github.com/raksh2817)
+- LinkedIn: [rakshith-s-170298](https://linkedin.com/in/rakshith-s-170298)
+- Portfolio: [portfolio-rakshith-eta.vercel.app](https://portfolio-rakshith-eta.vercel.app/)
 
 ---
 
