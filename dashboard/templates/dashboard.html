@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETL Pipeline Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .status-success {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .status-error {
+            background: #f44336;
+            color: white;
+        }
+        
+        .status-unknown {
+            background: #9e9e9e;
+            color: white;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .chart-container h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .data-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 ETL Pipeline Dashboard</h1>
+            <p>Real-time monitoring of streaming data pipeline</p>
+            <div id="pipeline-status" class="status-badge status-unknown">Loading...</div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2>Pipeline Status</h2>
+                <div id="status-details">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Data by Type (Last Hour)</h2>
+                <div id="type-stats">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <h2>Time Series Data (Last 24 Hours)</h2>
+            <div id="timeseries-chart"></div>
+        </div>
+        
+        <div class="chart-container">
+            <h2>Recent Records</h2>
+            <button class="refresh-btn" onclick="loadRecentData()">Refresh</button>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Record ID</th>
+                        <th>Data Type</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody id="recent-data">
+                    <tr>
+                        <td colspan="4" class="loading">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        // Load all data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPipelineStatus();
+            loadTypeStats();
+            loadTimeseriesData();
+            loadRecentData();
+            
+            // Auto-refresh every 5 seconds
+            setInterval(function() {
+                loadPipelineStatus();
+                loadTypeStats();
+                loadTimeseriesData();
+            }, 5000);
+        });
+        
+        function loadPipelineStatus() {
+            fetch('/api/pipeline/status')
+                .then(response => response.json())
+                .then(data => {
+                    const statusBadge = document.getElementById('pipeline-status');
+                    statusBadge.textContent = `Status: ${data.status.toUpperCase()} | Records: ${data.records_processed}`;
+                    statusBadge.className = 'status-badge ' + 
+                        (data.status === 'success' ? 'status-success' : 
+                         data.status === 'error' ? 'status-error' : 'status-unknown');
+                    
+                    const statusDetails = document.getElementById('status-details');
+                    statusDetails.innerHTML = `
+                        <div class="stat-item">
+                            <span class="stat-label">Status:</span>
+                            <span class="stat-value">${data.status}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Records Processed:</span>
+                            <span class="stat-value">${data.records_processed}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Last Run:</span>
+                            <span class="stat-value">${data.last_run || 'N/A'}</span>
+                        </div>
+                        ${data.error_message ? `
+                        <div class="stat-item">
+                            <span class="stat-label">Error:</span>
+                            <span class="stat-value" style="color: #f44336;">${data.error_message}</span>
+                        </div>
+                        ` : ''}
+                    `;
+                })
+                .catch(error => {
+                    console.error('Error loading pipeline status:', error);
+                });
+        }
+        
+        function loadTypeStats() {
+            fetch('/api/data/by-type')
+                .then(response => response.json())
+                .then(data => {
+                    const typeStats = document.getElementById('type-stats');
+                    if (data.length === 0) {
+                        typeStats.innerHTML = '<div class="loading">No data available</div>';
+                        return;
+                    }
+                    
+                    let html = '';
+                    data.forEach(item => {
+                        html += `
+                            <div class="stat-item">
+                                <span class="stat-label">${item.data_type}:</span>
+                                <span class="stat-value">${item.count} records</span>
+                            </div>
+                            <div class="stat-item" style="padding-left: 20px;">
+                                <span class="stat-label">Avg:</span>
+                                <span class="stat-value">${item.avg_value}</span>
+                            </div>
+                            <div class="stat-item" style="padding-left: 20px;">
+                                <span class="stat-label">Min/Max:</span>
+                                <span class="stat-value">${item.min_value} / ${item.max_value}</span>
+                            </div>
+                        `;
+                    });
+                    typeStats.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error loading type stats:', error);
+                });
+        }
+        
+        function loadTimeseriesData() {
+            fetch('/api/data/timeseries')
+                .then(response => response.json())
+                .then(data => {
+                    const traces = [];
+                    const colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'];
+                    let colorIndex = 0;
+                    
+                    for (const [dataType, values] of Object.entries(data)) {
+                        traces.push({
+                            x: values.timestamps,
+                            y: values.values,
+                            type: 'scatter',
+                            mode: 'lines+markers',
+                            name: dataType,
+                            line: { color: colors[colorIndex % colors.length] }
+                        });
+                        colorIndex++;
+                    }
+                    
+                    const layout = {
+                        title: 'Streaming Data Over Time',
+                        xaxis: { title: 'Time' },
+                        yaxis: { title: 'Value' },
+                        hovermode: 'closest',
+                        height: 400
+                    };
+                    
+                    Plotly.newPlot('timeseries-chart', traces, layout);
+                })
+                .catch(error => {
+                    console.error('Error loading timeseries data:', error);
+                });
+        }
+        
+        function loadRecentData() {
+            fetch('/api/data/recent')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('recent-data');
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="loading">No data available</td></tr>';
+                        return;
+                    }
+                    
+                    let html = '';
+                    data.slice(0, 20).forEach(record => {
+                        html += `
+                            <tr>
+                                <td>${new Date(record.timestamp).toLocaleString()}</td>
+                                <td>${record.record_id}</td>
+                                <td>${record.data_type}</td>
+                                <td>${record.value.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    tbody.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error loading recent data:', error);
+                });
+        }
+    </script>
+</body>
+</html>
+
