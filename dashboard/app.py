@@ -157,6 +157,44 @@ def get_timeseries_data():
     
     return jsonify(data_by_type)
 
+@app.route('/api/data/sources')
+def get_data_sources():
+    """Get data source statistics"""
+    import json as json_lib
+    
+    query = """
+    SELECT metadata, COUNT(*) as count, data_type
+    FROM streaming_records
+    WHERE timestamp >= datetime('now', '-24 hours')
+    GROUP BY metadata, data_type
+    ORDER BY count DESC
+    """
+    
+    with db_manager.get_session() as session:
+        result = session.execute(text(query))
+        rows = result.fetchall()
+        
+        sources = {}
+        for row in rows:
+            try:
+                metadata = json_lib.loads(row[0]) if row[0] else {}
+                source = metadata.get('source', 'unknown')
+            except:
+                source = 'unknown'
+            
+            if source not in sources:
+                sources[source] = {
+                    'count': 0,
+                    'types': []
+                }
+            sources[source]['count'] += row[1]
+            sources[source]['types'].append({
+                'type': row[2],
+                'count': row[1]
+            })
+    
+    return jsonify(sources)
+
 if __name__ == '__main__':
     app.run(host=config.FLASK_HOST, port=config.FLASK_PORT, debug=config.FLASK_DEBUG)
 

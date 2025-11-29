@@ -37,14 +37,17 @@ Perfect for demonstrating skills in **Data Engineering**, **Backend Development*
 ## ✨ Key Features
 
 ### 🔄 ETL Pipeline
+- **Real-time API Integration**: Fetches live data from multiple APIs (Weather, Stocks, News, Crypto)
 - **Real-time Data Streaming**: Continuous data extraction with configurable batch processing
 - **Data Transformation**: Automatic data cleaning, validation, and normalization
 - **Statistical Aggregation**: Real-time calculation of metrics (avg, min, max, count) by data type
-- **Error Handling**: Robust error handling with pipeline status tracking
+- **Error Handling**: Robust error handling with pipeline status tracking and automatic fallback
+- **Rate Limiting**: Built-in API rate limit management to prevent exceeding API quotas
 - **Scalable Architecture**: Modular design allowing easy extension to production systems
 
 ### 📊 Interactive Dashboard
 - **Real-time Monitoring**: Live pipeline status and performance metrics
+- **Data Source Tracking**: See which APIs are providing data (Weather, Stocks, News, Crypto)
 - **Interactive Charts**: Plotly-powered time series visualizations
 - **Data Statistics**: Aggregated insights by data type and time period
 - **Auto-refresh**: Automatic dashboard updates every 5 seconds
@@ -102,6 +105,13 @@ Perfect for demonstrating skills in **Data Engineering**, **Backend Development*
 - **SQLAlchemy 2.0** - Database ORM and connection management
 - **Flask 3.0** - Lightweight web framework for API and dashboard
 - **Pandas** - Data manipulation and analysis
+- **Requests** - HTTP library for API integration
+
+### Real-Time APIs
+- **OpenWeatherMap** - Weather data (temperature, humidity, pressure)
+- **Alpha Vantage** - Stock market data (AAPL, GOOGL, MSFT, TSLA)
+- **NewsAPI** - News article counts by category
+- **CoinGecko** - Cryptocurrency prices (Bitcoin, Ethereum) - **No API key required!**
 
 ### Frontend
 - **HTML5/CSS3** - Modern, responsive dashboard design
@@ -178,6 +188,34 @@ pip install -r requirements.txt
 # Copy and edit .env file if needed
 # Database will be auto-initialized on first run
 ```
+
+## 🚀 Real-Time API Integration
+
+This project now supports **real-time data** from multiple public APIs! 
+
+### Supported APIs
+- 🌤️ **Weather Data** (OpenWeatherMap) - Real-time temperature, humidity, pressure
+- 📈 **Stock Market** (Alpha Vantage) - Live stock prices
+- 📰 **News Data** (NewsAPI) - Trending news article counts
+- 💰 **Cryptocurrency** (CoinGecko) - Bitcoin, Ethereum prices (no API key needed!)
+
+### Quick Setup
+1. Get free API keys (optional - works with mock data by default):
+   - [OpenWeatherMap](https://openweathermap.org/api)
+   - [Alpha Vantage](https://www.alphavantage.co/support/#api-key)
+   - [NewsAPI](https://newsapi.org/)
+
+2. Create `.env` file:
+```env
+WEATHER_API_KEY=your_key_here
+ALPHA_VANTAGE_API_KEY=your_key_here
+NEWS_API_KEY=your_key_here
+USE_REAL_APIS=True
+```
+
+3. See [API_SETUP.md](API_SETUP.md) for detailed setup instructions.
+
+**Note**: The system works perfectly without API keys using intelligent mock data with automatic fallback!
 
 ## 💻 Usage
 
@@ -279,6 +317,7 @@ FLASK_PORT = 5000                        # Dashboard port
 
 ## 🔮 Future Enhancements
 
+- [x] **Real-Time API Integration**: Weather, Stocks, News, Crypto APIs ✅
 - [ ] **Real Streaming Integration**: Add Kafka/RabbitMQ consumer support
 - [ ] **Authentication**: Add user authentication and authorization
 - [ ] **Data Export**: CSV/JSON export functionality

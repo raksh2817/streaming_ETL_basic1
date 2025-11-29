@@ -186,6 +186,13 @@
                     <div class="loading">Loading...</div>
                 </div>
             </div>
+            
+            <div class="card">
+                <h2>Data Sources</h2>
+                <div id="data-sources">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
         </div>
         
         <div class="chart-container">
@@ -221,12 +228,14 @@
             loadTypeStats();
             loadTimeseriesData();
             loadRecentData();
+            loadDataSources();
             
             // Auto-refresh every 5 seconds
             setInterval(function() {
                 loadPipelineStatus();
                 loadTypeStats();
                 loadTimeseriesData();
+                loadDataSources();
             }, 5000);
         });
         
@@ -361,6 +370,33 @@
                 })
                 .catch(error => {
                     console.error('Error loading recent data:', error);
+                });
+        }
+        
+        function loadDataSources() {
+            fetch('/api/data/sources')
+                .then(response => response.json())
+                .then(data => {
+                    const sourcesDiv = document.getElementById('data-sources');
+                    if (Object.keys(data).length === 0) {
+                        sourcesDiv.innerHTML = '<div class="loading">No data available</div>';
+                        return;
+                    }
+                    
+                    let html = '';
+                    for (const [source, info] of Object.entries(data)) {
+                        const sourceName = source.charAt(0).toUpperCase() + source.slice(1).replace('_', ' ');
+                        html += `
+                            <div class="stat-item">
+                                <span class="stat-label">${sourceName}:</span>
+                                <span class="stat-value">${info.count} records</span>
+                            </div>
+                        `;
+                    }
+                    sourcesDiv.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error loading data sources:', error);
                 });
         }
     </script>

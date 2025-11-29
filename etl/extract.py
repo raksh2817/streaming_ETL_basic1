@@ -6,13 +6,16 @@ import random
 import json
 from datetime import datetime
 from typing import Generator, Dict, Any
+from etl.api_sources import RealTimeAPIExtractor
 
 class StreamingDataExtractor:
-    """Simulates streaming data extraction"""
+    """Extracts streaming data from real-time APIs or simulates data"""
     
-    def __init__(self, interval: float = 1.0):
+    def __init__(self, interval: float = 1.0, use_real_apis: bool = True):
         self.interval = interval
         self.running = False
+        self.use_real_apis = use_real_apis
+        self.api_extractor = RealTimeAPIExtractor(use_apis=use_real_apis) if use_real_apis else None
     
     def generate_sample_data(self) -> Dict[str, Any]:
         """Generate a sample data record"""
@@ -54,6 +57,20 @@ class StreamingDataExtractor:
         self.running = False
     
     def get_batch(self, batch_size: int = 100) -> list:
-        """Get a batch of records"""
-        return [self.generate_sample_data() for _ in range(batch_size)]
+        """Get a batch of records from real APIs or simulated data"""
+        if self.use_real_apis and self.api_extractor:
+            # Try to get real-time API data
+            try:
+                api_records = self.api_extractor.get_real_time_batch(min(batch_size, 10))
+                # Fill remaining with simulated data if needed
+                remaining = batch_size - len(api_records)
+                if remaining > 0:
+                    api_records.extend([self.generate_sample_data() for _ in range(remaining)])
+                return api_records
+            except Exception as e:
+                # Fallback to simulated data on error
+                return [self.generate_sample_data() for _ in range(batch_size)]
+        else:
+            # Use simulated data
+            return [self.generate_sample_data() for _ in range(batch_size)]
 

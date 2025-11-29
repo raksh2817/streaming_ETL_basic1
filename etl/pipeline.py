@@ -20,7 +20,10 @@ class ETLPipeline:
     """Main ETL Pipeline class"""
     
     def __init__(self):
-        self.extractor = StreamingDataExtractor(interval=config.STREAMING_INTERVAL)
+        self.extractor = StreamingDataExtractor(
+            interval=config.STREAMING_INTERVAL,
+            use_real_apis=config.USE_REAL_APIS
+        )
         self.transformer = DataTransformer()
         self.loader = DataLoader()
         self.running = False

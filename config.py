@@ -21,4 +21,10 @@ FLASK_DEBUG = os.getenv('FLASK_DEBUG', 'True').lower() == 'true'
 # ETL Configuration
 BATCH_SIZE = int(os.getenv('BATCH_SIZE', 100))
 STREAMING_INTERVAL = float(os.getenv('STREAMING_INTERVAL', 1.0))  # seconds
+USE_REAL_APIS = os.getenv('USE_REAL_APIS', 'True').lower() == 'true'
+
+# API Keys (optional - for real-time data)
+WEATHER_API_KEY = os.getenv('WEATHER_API_KEY', '')  # OpenWeatherMap
+ALPHA_VANTAGE_API_KEY = os.getenv('ALPHA_VANTAGE_API_KEY', '')  # Stock data
+NEWS_API_KEY = os.getenv('NEWS_API_KEY', '')  # NewsAPI.org
 
